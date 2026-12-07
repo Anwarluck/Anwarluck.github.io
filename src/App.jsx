@@ -60,6 +60,7 @@ export default function App() {
         <div className="nav-brand">AUH // D365 &amp; PP</div>
         <ul className="nav-links">
           {SECTIONS.map((s, i) => <li key={s}><a href={`#${s}-section`}>{t.nav[i]}</a></li>)}
+          <li><a href="/blog/">{t.blog}</a></li>
         </ul>
         <div className="nav-actions">
           <select className="nav-lang" aria-label="Language" defaultValue={lang} onChange={setLang}>

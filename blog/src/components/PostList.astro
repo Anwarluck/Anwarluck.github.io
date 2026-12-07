@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import { url, tagLabel, readingTime, formatDate } from '../lib/posts.js';
+const { posts } = Astro.props;
+---
+<ul class="posts">
+  {posts.map(p => (
+    <li class:list={{ 'has-thumb': p.data.cover }}>
+      {p.data.cover && <a class="thumb" href={url(`${p.id}/`)} tabindex="-1" aria-hidden="true"><Image src={p.data.cover} alt="" width={720} /></a>}
+      <div>
+        <p class="meta"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time> · {readingTime(p.body)} min read</p>
+        <h2><a href={url(`${p.id}/`)}>{p.data.title}</a></h2>
+        <p>{p.data.description}</p>
+        <p class="tags">{p.data.tags.map(t => <a href={url(`tags/${t}/`)}>{tagLabel(t)}</a>)}</p>
+      </div>
+    </li>
+  ))}
+</ul>
+{!posts.length && <p class="empty">The first post is on its way.</p>}

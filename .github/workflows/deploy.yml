@@ -1,4 +1,4 @@
-# Builds the React site into a single dist/index.html and publishes it to GitHub Pages.
+# Builds the React site into dist/index.html and the blog into dist/blog, and publishes both to GitHub Pages.
 # Requires: repo Settings → Pages → Source = "GitHub Actions".
 name: Deploy
 
@@ -26,10 +26,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            blog/package-lock.json
       - run: npm ci
       - run: npm run build
+      - run: npm ci --prefix blog
+      - run: npm run build --prefix blog # after the portfolio, which empties dist/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

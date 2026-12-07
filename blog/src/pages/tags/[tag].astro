@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, tagCounts, tagLabel, url } from '../../lib/posts.js';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagCounts(posts).map(([tag]) => ({ params: { tag }, props: { posts: posts.filter(p => p.data.tags.includes(tag)) } }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+<Base title={tagLabel(tag)} description={`Posts about ${tagLabel(tag)} by Anwar Ul Haq.`}>
+  <div class="page">
+    <p class="meta"><a href={url('tags/')}>All tags</a></p>
+    <h1>{tagLabel(tag)}</h1>
+    <PostList posts={posts} />
+  </div>
+</Base>

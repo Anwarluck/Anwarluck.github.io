@@ -1,0 +1,126 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Share from '../components/Share.astro';
+import photo from '../../../public/assets/images/c-1.png'; // the portfolio's photo
+import { getPosts, related, readingTime, formatDate, tagLabel, url } from '../lib/posts.js';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map(post => ({ params: { slug: post.id }, props: { post, more: related(post, posts) } }));
+}
+
+const { post, more } = Astro.props;
+const { title, description, date, updated, tags, source, cover, coverCredit } = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter(h => h.depth === 2 || h.depth === 3);
+const link = new URL(Astro.url.pathname, Astro.site).href;
+const edit = `https://github.com/Anwarluck/Anwarluck.github.io/edit/master/blog/${post.filePath}`;
+---
+<Base title={title} description={description} image={cover?.src} article={post.data}>
+  <div class:list={['post', { 'has-toc': toc.length > 1 }]}>
+    <article data-pagefind-body>
+      <h1>{title}</h1>
+      <p class="meta" data-pagefind-ignore>
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {updated && <> · Updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></>}
+        {' '}· {readingTime(post.body)} min read
+      </p>
+      <p class="tags" data-pagefind-ignore>{tags.map(t => <a href={url(`tags/${t}/`)}>{tagLabel(t)}</a>)}</p>
+      {cover && <Image class="cover" src={cover} alt="" loading="eager" />}
+      {cover && coverCredit && <p class="meta credit" data-pagefind-ignore>Image: {coverCredit}</p>}
+      <div class="prose"><Content /></div>
+    </article>
+
+    {toc.length > 1 && (
+      <details class="toc" open>
+        <summary>On this page</summary>
+        <ul>{toc.map(h => <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </details>
+    )}
+
+    <div class="after">
+      <Share title={title} link={link} />
+      <p class="links">
+        {source && <a href={source}>Read the source</a>}
+        <a href={edit}>Edit on GitHub</a>
+      </p>
+      <div class="author">
+        <Image src={photo} alt="" width={144} height={144} fit="cover" position="top" />
+        <p><a href="/">Anwar Ul Haq</a><br><span class="meta">Senior Dynamics CRM &amp; Power Platform Consultant, Hassad Food</span></p>
+      </div>
+      {more.length > 0 && (
+        <section>
+          <h2>Related posts</h2>
+          <ul class="related">{more.map(p => <li><a href={url(`${p.id}/`)}>{p.data.title}</a> <span class="meta">{formatDate(p.data.date)}</span></li>)}</ul>
+        </section>
+      )}
+    </div>
+  </div>
+  <dialog id="zoom" aria-label="Enlarged picture"><button type="button">Close</button><img alt=""></dialog>
+</Base>
+
+<script>
+  async function copy(button, text) {
+    const label = button.textContent;
+    try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
+    catch (e) { button.textContent = 'Copy failed'; }
+    button.disabled = true;
+    setTimeout(() => { button.textContent = label; button.disabled = false; }, 1500);
+  }
+
+  const link = document.getElementById('copy-link');
+  link.addEventListener('click', () => copy(link, link.dataset.link));
+
+  document.querySelectorAll('.prose pre').forEach(pre => {
+    const box = document.createElement('div');
+    box.className = 'code';
+    pre.replaceWith(box);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Copy';
+    button.addEventListener('click', () => copy(button, pre.innerText));
+    box.append(pre, button);
+  });
+
+  // Click a picture to enlarge it, if the file is bigger than it is shown
+  const zoom = document.getElementById('zoom');
+  const big = zoom.querySelector('img');
+  document.querySelectorAll('.cover, .prose img').forEach(img => {
+    if (img.closest('a') || Number(img.getAttribute('width')) <= img.clientWidth) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'enlarge';
+    button.setAttribute('aria-label', `Enlarge picture${img.alt ? ': ' + img.alt : ''}`);
+    img.replaceWith(button);
+    button.append(img);
+    button.addEventListener('click', () => {
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      zoom.showModal();
+    });
+  });
+  zoom.addEventListener('click', () => zoom.close());
+
+  // Collapsed on phones, where the list sits above the article
+  const toc = document.querySelector('.toc');
+  if (toc && matchMedia('(max-width: 960px)').matches) toc.open = false;
+
+  // Highlight the section being read
+  if (toc) {
+    const links = [...toc.querySelectorAll('a')];
+    const heads = links.map(a => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    let pinned = false; // a clicked link stays highlighted until the reader scrolls, even if its section is too short to reach the top
+    const mark = i => links.forEach((a, n) => (n === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    const update = () => {
+      if (pinned) return;
+      const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      mark(atEnd ? heads.length - 1 : heads.findLastIndex(h => h.getBoundingClientRect().top < innerHeight * 0.35));
+    };
+    links.forEach((a, i) => a.addEventListener('click', () => { pinned = true; mark(i); }));
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, () => { pinned = false; }, { passive: true }));
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>

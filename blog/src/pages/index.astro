@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts, tagCounts, tagLabel, url } from '../lib/posts.js';
+
+const posts = await getPosts();
+const description = 'News and notes on Dynamics 365, Power Platform and Copilot Studio by Anwar Ul Haq.';
+---
+<Base title="Blog" description={description}>
+  <div class="page">
+    <h1>Blog</h1>
+    <p class="lead">News and notes on Dynamics 365, Power Platform and Copilot Studio.</p>
+    {posts.length > 0 && (
+      <input id="search" type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off">
+      <p class="tags filter">
+        <a href={url('')} aria-current="page">All</a>
+        {tagCounts(posts).slice(0, 8).map(([t]) => <a href={url(`tags/${t}/`)}>{tagLabel(t)}</a>)}
+      </p>
+    )}
+    <p id="status" class="meta" role="status"></p>
+    <ul id="results" class="posts" hidden></ul>
+    <div id="all"><PostList posts={posts} /></div>
+  </div>
+</Base>
+
+<script>
+  const input = document.getElementById('search');
+  const results = document.getElementById('results');
+  const all = document.getElementById('all');
+  const status = document.getElementById('status');
+  let pagefind;
+
+  async function search() {
+    const term = input.value.trim();
+    let hits = [];
+    if (term) {
+      try {
+        const index = '/blog/pagefind/pagefind.js'; // written after the build, so it can't be bundled
+        pagefind ||= await import(/* @vite-ignore */ index);
+        const found = await pagefind.search(term);
+        hits = await Promise.all(found.results.slice(0, 20).map(r => r.data()));
+      } catch (e) {
+        status.textContent = 'Search is unavailable right now.';
+        return;
+      }
+      if (term !== input.value.trim()) return; // a newer keystroke is already searching
+    }
+    results.hidden = !term;
+    all.hidden = !!term;
+    status.textContent = !term ? '' : hits.length ? `${hits.length} result${hits.length > 1 ? 's' : ''}` : `No posts match “${term}”.`;
+    results.replaceChildren(...hits.map(hit => {
+      const li = document.createElement('li');
+      li.innerHTML = '<h2><a></a></h2><p></p>';
+      const a = li.querySelector('a');
+      a.href = hit.url;
+      a.textContent = hit.meta.title;
+      li.querySelector('p').innerHTML = hit.excerpt; // pagefind escapes it and adds <mark>
+      return li;
+    }));
+  }
+  input?.addEventListener('input', search);
+</script>

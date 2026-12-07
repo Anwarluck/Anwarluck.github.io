@@ -1,6 +1,6 @@
 # Blog for anwarluck.github.io: design
 
-Status: awaiting approval
+Status: approved 2026-12-07
 
 ## Intent
 
@@ -80,7 +80,8 @@ The build fails with a clear message if a required field (title, description, da
     Article text, images,               - Heading one
     highlighted code with copy button   - Heading two
     ---------------------------------
-    Source link · Edit on GitHub · Share on LinkedIn · Copy link
+    Share: LinkedIn · WhatsApp · X · Email · Copy link
+    Source link · Edit on GitHub
     Author line with portfolio link
     Related posts (shared tags)
 

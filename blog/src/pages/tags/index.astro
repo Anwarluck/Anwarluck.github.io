@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, tagCounts, tagLabel, url } from '../../lib/posts.js';
+const tags = tagCounts(await getPosts());
+---
+<Base title="Tags" description="All topics on Anwar Ul Haq's blog.">
+  <div class="page">
+    <h1>Tags</h1>
+    <p class="tags">{tags.map(([t, n]) => <a href={url(`tags/${t}/`)}>{tagLabel(t)} ({n})</a>)}</p>
+    {!tags.length && <p class="empty">The first post is on its way.</p>}
+  </div>
+</Base>

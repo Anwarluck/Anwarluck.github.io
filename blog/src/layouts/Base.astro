@@ -1,0 +1,74 @@
+---
+import '../../../src/tokens.css';
+import '../blog.css';
+import { url } from '../lib/posts.js';
+
+const { title, description, image, article } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const shareImage = new URL(image || url('share.png'), Astro.site).href;
+const jsonLd = article && JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  image: shareImage,
+  url: canonical,
+  datePublished: article.date.toISOString(),
+  dateModified: (article.updated || article.date).toISOString(),
+  author: { '@type': 'Person', name: 'Anwar Ul Haq', url: new URL('/', Astro.site).href },
+}).replace(/</g, '\\u003c');
+---
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{title} | Anwar Ul Haq</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <meta property="og:type" content={article ? 'article' : 'website'}>
+  <meta property="og:site_name" content="Anwar Ul Haq">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={shareImage}>
+  <meta name="twitter:card" content="summary_large_image">
+  {article && <meta property="article:published_time" content={article.date.toISOString()}>}
+  {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+  <script is:inline>
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light'; } catch (e) {}
+  </script>
+  <link rel="alternate" type="application/rss+xml" title="Anwar Ul Haq: Blog" href={url('rss.xml')}>
+  <link rel="sitemap" href={url('sitemap-index.xml')}>
+  <link rel="shortcut icon" href="/assets/images/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href={url('')}>AUH // Blog</a>
+    <nav aria-label="Main">
+      <a href="/">Portfolio</a>
+      <a href={url('tags/')}>Tags</a>
+      <a href={url('rss.xml')}>RSS</a>
+      <button id="theme" type="button" aria-label="Toggle dark mode">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main id="main"><slot /></main>
+  <footer>
+    <span>© {new Date().getFullYear()} Anwar Ul Haq</span>
+    <a href="https://www.linkedin.com/in/anwarluck/">LinkedIn</a>
+  </footer>
+  <script>
+    document.getElementById('theme').addEventListener('click', () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+    });
+  </script>
+</body>
+</html>
