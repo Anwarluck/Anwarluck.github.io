@@ -2,7 +2,7 @@
 title: 'Plugins & "flows" <compared>'
 description: 'Tags & "quotes" in text'
 date: 2026-01-10
-tags: [power-platform, ai]
+tags: [power-platform, ai, constructor]
 source: https://learn.microsoft.com/
 ---
 ## Setup

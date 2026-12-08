@@ -7,12 +7,12 @@ export async function getPosts() {
   return posts.sort((a, b) => b.data.date - a.data.date || a.id.localeCompare(b.id));
 }
 
-// Tags whose name isn't just the words capitalised
-const LABELS = { ai: 'AI', alm: 'ALM', 'power-bi': 'Power BI', 'azure-ai': 'Azure AI', mcp: 'MCP' };
+// Tags whose name isn't just the words capitalised (no prototype, or a "constructor" tag finds Object's)
+const LABELS = { __proto__: null, ai: 'AI', alm: 'ALM', 'power-bi': 'Power BI', 'azure-ai': 'Azure AI', mcp: 'MCP' };
 export const tagLabel = tag => LABELS[tag] || tag.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 
 export function tagCounts(posts) {
-  const counts = {};
+  const counts = { __proto__: null };
   posts.flatMap(p => [...new Set(p.data.tags)]).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
   return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }

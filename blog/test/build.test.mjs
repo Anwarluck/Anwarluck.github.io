@@ -50,6 +50,7 @@ test('good posts', () => {
   assert.match(read('rss.xml'), /<link>https:\/\/anwarluck\.github\.io\/blog\/first\/<\/link>/);
   assert.match(read('rss.xml'), /Plugins &amp; /);
   assert.ok(existsSync(join(out, 'tags/ai/index.html')));
+  assert.match(read('tags/index.html'), />Constructor \(1\)</);
   assert.ok(existsSync(join(out, 'share.png')));
 
   assert.ok(!existsSync(join(out, 'hidden')) && !existsSync(join(out, 'tags/draft-only-tag')));
