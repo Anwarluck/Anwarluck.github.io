@@ -26,6 +26,13 @@ function setTheme() {
   try { localStorage.setItem('theme', next); } catch (e) {}
 }
 
+// The "New" badge on the Blog link goes away once this visitor has opened the blog
+let blogSeen = false;
+try { blogSeen = !!localStorage.getItem('blogSeen'); } catch (e) {}
+function markBlogSeen() {
+  try { localStorage.setItem('blogSeen', '1'); } catch (e) {}
+}
+
 function setLang(e) {
   const value = e.target.value;
   try { localStorage.setItem('lang', value); } catch (err) {}
@@ -60,7 +67,7 @@ export default function App() {
         <div className="nav-brand">AUH // D365 &amp; PP</div>
         <ul className="nav-links">
           {SECTIONS.map((s, i) => <li key={s}><a href={`#${s}-section`}>{t.nav[i]}</a></li>)}
-          <li><a href="/blog/">{t.blog}</a></li>
+          <li className="nav-blog"><a href="/blog/" onClick={markBlogSeen}>{t.blog}{!blogSeen && <span className="nav-new">{t.new}</span>}</a></li>
         </ul>
         <div className="nav-actions">
           <select className="nav-lang" aria-label="Language" defaultValue={lang} onChange={setLang}>

@@ -11,6 +11,7 @@ export const STRINGS = {
       "Recommendations"
     ],
     "blog": "Blog",
+    "new": "New",
     "hire": "Hire Me",
     "mcid": "MICROSOFT ID: 991520706 // DOHA, QATAR",
     "avail": "Open to Opportunities",
@@ -152,6 +153,7 @@ export const STRINGS = {
       "Empfehlungen"
     ],
     "blog": "Blog",
+    "new": "Neu",
     "hire": "Kontakt",
     "mcid": "MICROSOFT ID: 991520706 // DOHA, KATAR",
     "avail": "Offen für neue Herausforderungen",
@@ -293,6 +295,7 @@ export const STRINGS = {
       "Recommandations"
     ],
     "blog": "Blog",
+    "new": "Nouveau",
     "hire": "Contact",
     "mcid": "MICROSOFT ID : 991520706 // DOHA, QATAR",
     "avail": "Ouvert à de nouvelles opportunités",
@@ -434,6 +437,7 @@ export const STRINGS = {
       "التوصيات"
     ],
     "blog": "المدونة",
+    "new": "جديد",
     "hire": "تواصل معي",
     "mcid": "MICROSOFT ID: 991520706 // الدوحة، قطر",
     "avail": "متاح لفرص عمل جديدة",

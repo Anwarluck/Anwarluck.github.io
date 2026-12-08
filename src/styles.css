@@ -112,6 +112,17 @@
       transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--white); }
+    .nav-links .nav-blog a { color: var(--purple); font-weight: 700; white-space: nowrap; }
+    .nav-new {
+      margin-inline-start: 5px;
+      padding: 1px 5px;
+      border-radius: 100px;
+      background: var(--purple);
+      color: var(--space2);
+      font-size: 9px;
+      vertical-align: 2px;
+      font-weight: 700;
+    }
     .nav-cta {
       padding: 8px 20px;
       border-radius: 8px;
@@ -1125,14 +1136,15 @@
       .cert-grid { grid-template-columns: repeat(3, 1fr); }
       .skills-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 1180px) { .nav-links { gap: 20px; } }
-    @media (max-width: 1080px) {
+    @media (max-width: 1260px) { .nav-links { gap: 20px; } }
+    @media (max-width: 1140px) {
       .nav { flex-wrap: wrap; padding: 10px 16px; row-gap: 8px; }
       .nav-links { order: 3; width: 100%; gap: 20px; overflow-x: auto; scrollbar-width: none; }
       .nav-links::-webkit-scrollbar { display: none; }
       .nav-links a { white-space: nowrap; }
     }
     @media (max-width: 700px) {
+      .nav-blog { order: -1; } /* the links scroll sideways here, so last would be off screen */
       .section { padding: 80px 24px; }
       #stats { padding: 40px 24px; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
